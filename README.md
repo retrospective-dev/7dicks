@@ -12,9 +12,12 @@ A modlet plus Harmony DLL that adds:
 | **14 new weapons** | Ripper SMG, Marksman DMR, Hellfire LMG, Machine Pistol, Hand Cannon, Slugger, Dragon Auto-Shotgun, Anti-Materiel Rifle, Frontier Rifle, Predator Bow, Warhammer, Katana, Flanged Mace, Halberd. Craft them at a workbench from the base weapon plus parts. |
 | **Vehicle variants** | Every vanilla vehicle gets a **Turbo** variant (+35% speed and torque) and an **Armored** variant (2.5× durability, heavier, slower). Craft them from the base vehicle. |
 
-## Players: install
+## Players: install and update
 
-Download **`CattsCraptasticModPack-Installer.exe`** and double-click it. It finds your game through Steam, removes any old version and installs the mod. Nothing else to install. If Windows shows "Windows protected your PC", click More info → Run anyway. Then start the game from Steam with EAC unticked.
+- **First time:** download `CattsCraptasticModPack-Installer.exe` from the [latest release](https://github.com/retrospective-dev/7dicks/releases/latest) and double-click it.
+- **Updates:** double-click `CattsCraptasticModPack-Updater.exe` (same release page; keep it). It checks GitHub, downloads the newest release and installs it, or says you're up to date.
+
+If Windows shows "Windows protected your PC", click More info → Run anyway. Start the game from Steam with EAC unticked.
 
 ## Server admin: build (once per update)
 

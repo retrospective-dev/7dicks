@@ -8,3 +8,6 @@ __pycache__/
 *-Players.zip
 tools/Installer/bin/
 tools/Installer/obj/
+CattsCraptasticModPack.zip
+tools/Updater/bin/
+tools/Updater/obj/

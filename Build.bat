@@ -219,13 +219,27 @@ $InstOut = Join-Path $env:TEMP "catts_installer"
 if ($LASTEXITCODE -ne 0) { Fail "Installer build failed (see above)." }
 $Exe = Join-Path $Repo "$ModName-Installer.exe"
 Copy-Item (Join-Path $InstOut "$ModName-Installer.exe") $Exe -Force
-Remove-Item $Payload, $InstOut -Recurse -Force
 Ok $Exe
+$Zip = Join-Path $Repo "$ModName.zip"
+Copy-Item $Payload $Zip -Force
+Ok $Zip
+Remove-Item $Payload, $InstOut -Recurse -Force
+
+Step "Making the player updater (.exe)"
+$UpdOut = Join-Path $env:TEMP "catts_updater"
+& dotnet build (Join-Path $Repo 'tools\Updater') -c Release -nologo -v q -o $UpdOut
+if ($LASTEXITCODE -ne 0) { Fail "Updater build failed (see above)." }
+$Upd = Join-Path $Repo "$ModName-Updater.exe"
+Copy-Item (Join-Path $UpdOut "$ModName-Updater.exe") $Upd -Force
+Remove-Item $UpdOut -Recurse -Force
+Ok $Upd
 
 Write-Host ""
 Write-Host "All done!" -ForegroundColor Green
 Write-Host " - Your game has the mod. Start it from Steam with EAC unticked."
-Write-Host " - Players: give them $ModName-Installer.exe. They double-click it. That's all."
+Write-Host " - Release: on GitHub make a new release (new tag, e.g. v1.0.1) and attach"
+Write-Host "   $ModName-Installer.exe, $ModName-Updater.exe and $ModName.zip."
+Write-Host "   Players run the Installer once, then the Updater whenever you release."
 Write-Host " - Server: copy $Dest into the server's Mods folder"
 Write-Host "   and set EACEnabled to false in serverconfig.xml."
 Read-Host "Press Enter to close"

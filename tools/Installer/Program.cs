@@ -4,27 +4,42 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Security.Principal;
 using System.Text.RegularExpressions;
+#if UPDATER
+using System.Web.Script.Serialization;
+#endif
 using System.Windows.Forms;
 using Microsoft.Win32;
 
 namespace CattsInstaller
 {
     /// <summary>
-    /// Player installer: finds 7 Days to Die, closes nothing, removes the old
-    /// CattsCraptasticModPack folder and unpacks the embedded one into Mods.
+    /// Player installer / updater. Finds 7 Days to Die, removes the old
+    /// CattsCraptasticModPack folder and unpacks the new one into Mods.
+    /// Installer: the mod is embedded in the exe.
+    /// Updater (built with UPDATER defined): downloads CattsCraptasticModPack.zip
+    /// from the latest GitHub release, only when it is newer than what is installed.
     /// </summary>
     internal static class Program
     {
         const string ModName = "CattsCraptasticModPack";
+        const string Repo = "retrospective-dev/7dicks";
+        const string AssetName = ModName + ".zip";
+        const string Marker = ".catts_release";
+#if UPDATER
+        const string Title = "Updater";
+#else
+        const string Title = "Installer";
+#endif
 
         [STAThread]
         static int Main(string[] args)
         {
-            Console.Title = "Catts Craptastic Mod Pack - Installer";
-            Say("Catts Craptastic Mod Pack installer", ConsoleColor.Cyan);
+            Console.Title = "Catts Craptastic Mod Pack - " + Title;
+            Say("Catts Craptastic Mod Pack " + Title.ToLowerInvariant(), ConsoleColor.Cyan);
             Say("");
             try
             {
@@ -56,6 +71,25 @@ namespace CattsInstaller
                 }
 
                 string dest = Path.Combine(mods, ModName);
+                string releaseId = "";
+#if UPDATER
+                Say("Checking GitHub for the latest release...");
+                var rel = LatestRelease();
+                if (rel == null)
+                    return Finish("No release with " + AssetName + " found on github.com/" + Repo + "/releases.", ConsoleColor.Red, 1);
+                releaseId = rel.Value.tag + " " + rel.Value.id;
+                string have = File.Exists(Path.Combine(dest, Marker)) ? File.ReadAllText(Path.Combine(dest, Marker)).Trim() : "";
+                if (have == releaseId && File.Exists(Path.Combine(dest, ModName + ".dll")))
+                    return Finish("You already have the latest version (" + rel.Value.tag + "). Nothing to do.", ConsoleColor.Green, 0);
+                Say("New version: " + rel.Value.tag + (have.Length > 0 ? " (you have " + have.Split(' ')[0] + ")" : ""));
+                Say("Downloading...");
+                byte[] data;
+                using (var wc = Web()) data = wc.DownloadData(rel.Value.url);
+                Say("Downloaded " + (data.Length / 1024 / 1024.0).ToString("0.0") + " MB");
+                Stream payload = new MemoryStream(data);
+#else
+                Stream payload = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip");
+#endif
                 if (Directory.Exists(dest))
                 {
                     Say("Removing the old version...");
@@ -64,7 +98,7 @@ namespace CattsInstaller
 
                 Say("Installing...");
                 int files = 0;
-                using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
+                using (var s = payload)
                 using (var zip = new ZipArchive(s, ZipArchiveMode.Read))
                 {
                     string root = Path.GetFullPath(mods) + Path.DirectorySeparatorChar;
@@ -80,6 +114,7 @@ namespace CattsInstaller
                 }
                 if (!File.Exists(Path.Combine(dest, ModName + ".dll")))
                     return Finish("Install looks incomplete (DLL missing).", ConsoleColor.Red, 1);
+                if (releaseId.Length > 0) File.WriteAllText(Path.Combine(dest, Marker), releaseId);
 
                 Say(files + " files installed to " + dest, ConsoleColor.Green);
                 return Finish("Done! Start 7 Days to Die from Steam with EAC unticked, then join the server.", ConsoleColor.Green, 0);
@@ -89,6 +124,43 @@ namespace CattsInstaller
                 return Finish("FAILED: " + ex.Message, ConsoleColor.Red, 1);
             }
         }
+
+#if UPDATER
+        // ------------------------------------------------------------- GitHub
+        static WebClient Web()
+        {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            var wc = new WebClient();
+            wc.Headers[HttpRequestHeader.UserAgent] = "CattsCraptasticModPack-Updater";
+            return wc;
+        }
+
+        /// <summary>Newest published release that has the mod zip attached.</summary>
+        static (string tag, string id, string url)? LatestRelease()
+        {
+            string json;
+            using (var wc = Web())
+            {
+                wc.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
+                json = wc.DownloadString((Environment.GetEnvironmentVariable("CATTS_API") ?? "https://api.github.com") +
+                                         "/repos/" + Repo + "/releases?per_page=20");
+            }
+            var releases = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<List<Dictionary<string, object>>>(json);
+            // Newest first; take the first published release with our zip attached.
+            foreach (var r in releases)
+            {
+                if (r.TryGetValue("draft", out var d) && d is bool db && db) continue;
+                if (!(r.TryGetValue("assets", out var al) && al is System.Collections.IEnumerable assets)) continue;
+                foreach (var o in assets)
+                {
+                    if (!(o is Dictionary<string, object> a)) continue;
+                    if (!string.Equals(a["name"] as string, AssetName, StringComparison.OrdinalIgnoreCase)) continue;
+                    return (r["tag_name"] as string ?? "?", Convert.ToString(a["id"]), a["browser_download_url"] as string);
+                }
+            }
+            return null;
+        }
+#endif
 
         // ------------------------------------------------------------- game lookup
         static string FindGame()
