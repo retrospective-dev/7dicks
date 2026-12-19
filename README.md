@@ -12,12 +12,18 @@ A modlet plus Harmony DLL that adds:
 | **14 new weapons** | Ripper SMG, Marksman DMR, Hellfire LMG, Machine Pistol, Hand Cannon, Slugger, Dragon Auto-Shotgun, Anti-Materiel Rifle, Frontier Rifle, Predator Bow, Warhammer, Katana, Flanged Mace, Halberd. Craft them at a workbench from the base weapon plus parts. |
 | **Vehicle variants** | Every vanilla vehicle gets a **Turbo** variant (+35% speed and torque) and an **Armored** variant (2.5× durability, heavier, slower). Craft them from the base vehicle. |
 
-## One-click install (Windows)
+## Players: install
+
+Download **CattsCraptasticModPack-Players.zip** from the latest release, unzip it, double-click **`Install.bat`**. That's it: no Python, no .NET, nothing to build. Then start the game from Steam with EAC unticked.
+
+## Server admin: build (once per update)
 
 1. Download this repo (Code → Download ZIP) and unzip it.
-2. Double-click **`Install.bat`**. If Windows says "Windows protected your PC", click More info → Run anyway.
+2. Double-click **`Build.bat`**. It finds the game, downloads Python and the .NET SDK if missing, builds the mod against your game, installs it for you, and writes **`CattsCraptasticModPack-Players.zip`** next to `Build.bat`.
+3. Attach that zip to a GitHub release (Releases → Draft a new release → drag the zip into "Attach binaries").
+4. Copy the `CattsCraptasticModPack` folder from the zip into the server's `Mods` folder.
 
-That's it. It finds the game through Steam, downloads and installs Python and the .NET SDK if they're missing, builds the mod against your game and installs it into the game's `Mods` folder. Everyone (you and your players) uses the same `Install.bat`. For a server, copy the installed `Mods/CattsCraptasticModPack` folder to the server's `Mods` folder.
+Players and the server must all be on the same game version as the machine that ran `Build.bat`.
 
 ## Manual install
 

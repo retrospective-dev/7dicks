@@ -1,11 +1,13 @@
 @echo off
-title Catts Craptastic Mod Pack - Install
+title Catts Craptastic Mod Pack - Build
 set "CATTS_DIR=%~dp0"
 set "CATTS_BAT=%~f0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = Get-Content -LiteralPath $env:CATTS_BAT -Raw; Invoke-Expression $s.Substring($s.IndexOf('#' + 'POWERSHELL'))"
 exit /b
 #POWERSHELL
-# Catts Craptastic Mod Pack - one-click install. Players and admins run the same file.
+# Catts Craptastic Mod Pack - BUILD (server admin only).
+# Builds the mod against your game, installs it, and makes CattsCraptasticModPack-Players.zip:
+# the prebuilt mod + a copy-only Install.bat for players. Players never need Python or .NET.
 #
 #  1. finds 7 Days to Die through Steam (or asks)
 #  2. downloads and installs Python 3 and the .NET 8 SDK if they're missing
@@ -202,9 +204,24 @@ foreach ($f in $keep.Keys) {
 Get-ChildItem $Dest -Recurse -Include *.pdb | Remove-Item -Force
 Ok $Dest
 
+# ---------------------------------------------------------------- players zip
+Step "Making the players' package"
+$Stage = Join-Path $env:TEMP "catts_pkg"
+if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
+New-Item -ItemType Directory -Path $Stage | Out-Null
+Copy-Item $Dest (Join-Path $Stage $ModName) -Recurse
+Copy-Item (Join-Path $Repo 'tools\Install-Player.bat') (Join-Path $Stage 'Install.bat')
+$Zip = Join-Path $Repo "$ModName-Players.zip"
+if (Test-Path $Zip) { Remove-Item $Zip -Force }
+Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
+Remove-Item $Stage -Recurse -Force
+Ok $Zip
+
 Write-Host ""
 Write-Host "All done!" -ForegroundColor Green
-Write-Host " - Start the game from Steam with EAC unticked in the launcher."
-Write-Host " - Players run this same Install.bat. For a server, copy $Dest into the server's Mods folder"
+Write-Host " - Your game has the mod. Start it from Steam with EAC unticked."
+Write-Host " - Players: give them $ModName-Players.zip (e.g. attach it to a GitHub release)."
+Write-Host "   They unzip it and double-click Install.bat. Nothing else to install."
+Write-Host " - Server: copy the $ModName folder from that zip into the server's Mods folder"
 Write-Host "   and set EACEnabled to false in serverconfig.xml."
 Read-Host "Press Enter to close"
