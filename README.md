@@ -12,7 +12,14 @@ A modlet plus Harmony DLL that adds:
 | **14 new weapons** | Ripper SMG, Marksman DMR, Hellfire LMG, Machine Pistol, Hand Cannon, Slugger, Dragon Auto-Shotgun, Anti-Materiel Rifle, Frontier Rifle, Predator Bow, Warhammer, Katana, Flanged Mace, Halberd. Craft them at a workbench from the base weapon plus parts. |
 | **Vehicle variants** | Every vanilla vehicle gets a **Turbo** variant (+35% speed and torque) and an **Armored** variant (2.5× durability, heavier, slower). Craft them from the base vehicle. |
 
-## Install
+## One-click install (Windows)
+
+1. Download this repo (Code → Download ZIP) and unzip it.
+2. Double-click **`Install.bat`**. If Windows says "Windows protected your PC", click More info → Run anyway.
+
+It finds the game through Steam, installs Python and the .NET SDK if they're missing, builds the mod against your game, installs it, adds a **"7 Days to Die (Modded)"** desktop shortcut that starts without EAC, and puts **`CattsCraptasticModPack-Players.zip`** on your desktop. Give that zip to players (they unzip it and run `Install-Player.bat`, no build tools needed), and upload the mod folder inside it to the server.
+
+## Manual install
 
 1. **Generate the XML from your own game files.** This is required for the quest and vehicle variants:
    ```bash

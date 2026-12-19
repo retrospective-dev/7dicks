@@ -100,10 +100,15 @@ namespace CattsCraptasticModPack
         /// <summary>First toolbelt slot holding a weapon that can prestige, or -1.</summary>
         public static int FindReadySlot(Inventory inv)
         {
-            var items = inv.GetItems();
-            for (int i = 0; i < items.Length; i++)
-                if (i != inv.holdingItemIdx && ReadyToPrestige(items[i]?.itemValue))
+            // Toolbelt slots; GetItem throws past the end on some builds, so stop there.
+            for (int i = 0; i < 20; i++)
+            {
+                ItemStack stack;
+                try { stack = inv.GetItem(i); }
+                catch { break; }
+                if (i != inv.holdingItemIdx && ReadyToPrestige(stack?.itemValue))
                     return i;
+            }
             return -1;
         }
 
