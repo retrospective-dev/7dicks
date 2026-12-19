@@ -17,7 +17,7 @@ A modlet plus Harmony DLL that adds:
 1. Download this repo (Code → Download ZIP) and unzip it.
 2. Double-click **`Install.bat`**. If Windows says "Windows protected your PC", click More info → Run anyway.
 
-It finds the game through Steam, downloads and installs Python and the .NET SDK if they're missing, builds the mod against your game, installs it, and writes **`CattsCraptasticModPack-Players.zip`** next to `Install.bat`. Give that zip to players (they unzip it and run `Install-Player.bat`, no build tools needed), and upload the mod folder inside it to the server.
+That's it. It finds the game through Steam, downloads and installs Python and the .NET SDK if they're missing, builds the mod against your game and installs it into the game's `Mods` folder. Everyone (you and your players) uses the same `Install.bat`. For a server, copy the installed `Mods/CattsCraptasticModPack` folder to the server's `Mods` folder.
 
 ## Manual install
 
