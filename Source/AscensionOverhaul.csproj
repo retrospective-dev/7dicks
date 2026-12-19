@@ -14,6 +14,8 @@
     <OutputPath>..\Mods\AscensionOverhaul\</OutputPath>
     <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\7 Days To Die</GamePath>
     <Managed>$(GamePath)\7DaysToDie_Data\Managed</Managed>
+    <!-- Dedicated server installs use a different data folder name -->
+    <Managed Condition="!Exists('$(Managed)')">$(GamePath)\7DaysToDieServer_Data\Managed</Managed>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
