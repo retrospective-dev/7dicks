@@ -77,6 +77,26 @@ $Game = Find-7DTD
 if (-not $Game) { Fail "7 Days to Die folder not selected." }
 Ok $Game
 
+# ---------------------------------------------------------------- admin if needed
+# Program Files is write-protected: if we can't write to the game's Mods folder,
+# re-run this installer with an admin prompt (only then).
+function Test-Writable($dir) {
+    try {
+        New-Item -ItemType Directory -Force -Path $dir -ErrorAction Stop | Out-Null
+        $t = Join-Path $dir ".catts_write_test"
+        Set-Content -Path $t -Value "x" -ErrorAction Stop
+        Remove-Item $t -Force -ErrorAction Stop
+        return $true
+    } catch { return $false }
+}
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not (Test-Writable (Join-Path $Game 'Mods'))) {
+    if ($isAdmin) { Fail "Can't write to $Game\Mods even as admin. Is the game running? Close it and try again." }
+    Warn "The game folder needs admin rights - Windows will ask for permission."
+    Start-Process -FilePath $env:CATTS_BAT -Verb RunAs
+    exit
+}
+
 # ---------------------------------------------------------------- python
 function Get-Python {
     foreach ($c in @('py', 'python', 'python3')) {
