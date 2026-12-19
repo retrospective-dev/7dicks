@@ -6,3 +6,5 @@ __pycache__/
 
 
 *-Players.zip
+tools/Installer/bin/
+tools/Installer/obj/

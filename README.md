@@ -14,14 +14,14 @@ A modlet plus Harmony DLL that adds:
 
 ## Players: install
 
-Download **CattsCraptasticModPack-Players.zip** from the latest release, unzip it, double-click **`Install.bat`**. That's it: no Python, no .NET, nothing to build. Then start the game from Steam with EAC unticked.
+Download **`CattsCraptasticModPack-Installer.exe`** and double-click it. It finds your game through Steam, removes any old version and installs the mod. Nothing else to install. If Windows shows "Windows protected your PC", click More info → Run anyway. Then start the game from Steam with EAC unticked.
 
 ## Server admin: build (once per update)
 
 1. Download this repo (Code → Download ZIP) and unzip it.
-2. Double-click **`Build.bat`**. It finds the game, downloads Python and the .NET SDK if missing, builds the mod against your game, installs it for you, and writes **`CattsCraptasticModPack-Players.zip`** next to `Build.bat`.
-3. Attach that zip to a GitHub release (Releases → Draft a new release → drag the zip into "Attach binaries").
-4. Copy the `CattsCraptasticModPack` folder from the zip into the server's `Mods` folder.
+2. Double-click **`Build.bat`**. It finds the game, downloads Python and the .NET SDK if missing, builds the mod against your game, installs it for you, and writes **`CattsCraptasticModPack-Installer.exe`** next to `Build.bat`.
+3. Give players that .exe (attach it to a GitHub release, or commit it to the repo).
+4. Copy `7 Days To Die/Mods/CattsCraptasticModPack` from your PC into the server's `Mods` folder.
 
 Players and the server must all be on the same game version as the machine that ran `Build.bat`.
 

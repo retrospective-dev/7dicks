@@ -204,24 +204,28 @@ foreach ($f in $keep.Keys) {
 Get-ChildItem $Dest -Recurse -Include *.pdb | Remove-Item -Force
 Ok $Dest
 
-# ---------------------------------------------------------------- players zip
-Step "Making the players' package"
+# ---------------------------------------------------------------- player installer
+Step "Making the player installer (.exe)"
 $Stage = Join-Path $env:TEMP "catts_pkg"
 if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 New-Item -ItemType Directory -Path $Stage | Out-Null
 Copy-Item $Dest (Join-Path $Stage $ModName) -Recurse
-Copy-Item (Join-Path $Repo 'tools\Install-Player.bat') (Join-Path $Stage 'Install.bat')
-$Zip = Join-Path $Repo "$ModName-Players.zip"
-if (Test-Path $Zip) { Remove-Item $Zip -Force }
-Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
+$Payload = Join-Path $env:TEMP "catts_payload.zip"
+if (Test-Path $Payload) { Remove-Item $Payload -Force }
+Compress-Archive -Path (Join-Path $Stage $ModName) -DestinationPath $Payload
 Remove-Item $Stage -Recurse -Force
-Ok $Zip
+$InstOut = Join-Path $env:TEMP "catts_installer"
+& dotnet build (Join-Path $Repo 'tools\Installer') -c Release -nologo -v q "-p:Payload=$Payload" -o $InstOut
+if ($LASTEXITCODE -ne 0) { Fail "Installer build failed (see above)." }
+$Exe = Join-Path $Repo "$ModName-Installer.exe"
+Copy-Item (Join-Path $InstOut "$ModName-Installer.exe") $Exe -Force
+Remove-Item $Payload, $InstOut -Recurse -Force
+Ok $Exe
 
 Write-Host ""
 Write-Host "All done!" -ForegroundColor Green
 Write-Host " - Your game has the mod. Start it from Steam with EAC unticked."
-Write-Host " - Players: give them $ModName-Players.zip (e.g. attach it to a GitHub release)."
-Write-Host "   They unzip it and double-click Install.bat. Nothing else to install."
-Write-Host " - Server: copy the $ModName folder from that zip into the server's Mods folder"
+Write-Host " - Players: give them $ModName-Installer.exe. They double-click it. That's all."
+Write-Host " - Server: copy $Dest into the server's Mods folder"
 Write-Host "   and set EACEnabled to false in serverconfig.xml."
 Read-Host "Press Enter to close"
