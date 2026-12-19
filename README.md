@@ -65,7 +65,7 @@ tools/test_fixture/       tiny fake Data/Config for testing the generator
 
 This mod was **not tested in a running game**. The C# compiles against API stubs, and the generator was tested against a fake vanilla config. Check these first:
 
-- **Quest tiers 7+** depend on the POI tier remap patch. The game log should show `[Catts] POI tier remap on ...`. If it doesn't, tier 7+ quests can't find a building.
+- **Quest tiers 7+** point at real POI tiers 4–6 through each quest's `poi_tier` setting (tuned in `tools/mod_data.py`). The Harmony POI remap is only a backup.
 - **Trader UI** may only show tiers up to 6 even when tier 7+ quests are offered.
 - **Multiplayer weapon XP** runs on the client that owns the player (`EntityPlayerLocal`). If your build fires kill events only on the server, XP won't count for remote clients.
 - **The ★ glyph** may show as a box in some fonts. If so, set `StarGlyph` to `*`.

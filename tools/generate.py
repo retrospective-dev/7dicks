@@ -302,8 +302,41 @@ def build_items(van, loc):
 
 # ---------------------------------------------------------------------------
 # quests (needs vanilla quests.xml)
+#
+# 7DTD 1.x-3.x quests use templates: tier2_clear template="tier1_clear" only
+# sets <variable>s (filling properties marked param1="...") and its own rewards.
+# New quests here are written out fully resolved, so they don't depend on how
+# the template system merges extra objectives.
 # ---------------------------------------------------------------------------
 TIER_PROPS = ("difficulty_tier", "difficultytier")
+FAMILY_NAMES = {"clear": "Clear", "fetch": "Fetch", "fetch_clear": "Fetch & Clear",
+                "clear_infested": "Infested Clear", "restore_power": "Restore Power",
+                "buried_supplies": "Buried Supplies"}
+
+
+def resolve_quest(qid, index, memo):
+    if qid in memo:
+        return memo[qid]
+    src = index[qid]
+    tpl = src.get("template")
+    if not tpl or tpl not in index:
+        out = copy.deepcopy(src)
+    else:
+        out = copy.deepcopy(resolve_quest(tpl, index, memo))
+        variables = {v.get("name"): v.get("value") for v in src.findall("variable")}
+        for n in out.iter():
+            if n.get("param1") in variables:
+                n.set("value", variables[n.get("param1")])
+        own = [c for c in src if c.tag != "variable"]
+        if any(c.tag == "reward" for c in own):
+            for r in out.findall("reward"):
+                out.remove(r)
+        for c in own:
+            out.append(copy.deepcopy(c))
+    out.set("id", qid)
+    out.attrib.pop("template", None)
+    memo[qid] = out
+    return out
 
 
 def quest_tier(q):
@@ -313,64 +346,33 @@ def quest_tier(q):
             try:
                 return int(p.get("value")), p
             except (TypeError, ValueError):
-                return None, None
+                return None, p
     return None, None
 
 
-def phase_of(node):
-    if node.get("phase"):
-        return node.get("phase"), "attr"
-    p = get_prop(node, "phase")
-    if p is not None:
-        return p.get("value"), "prop"
-    return None, None
-
-
-def set_phase(node, phase, style):
-    if phase is None:
-        return
-    if style == "prop":
-        set_prop(node, "phase", phase)
+def set_quest_tier(q, t):
+    p = quest_tier(q)[1]
+    if p is None:
+        q.insert(0, prop("difficulty_tier", t))
     else:
-        node.set("phase", str(phase))
+        p.set("value", str(t))
 
 
-def find_template(root, tag, type_name):
-    for n in root.iter(tag):
-        if (n.get("type") or "").lower() == type_name.lower():
-            return n
-    return None
+def set_poi_tier(q, poi):
+    for o in q.findall("objective"):
+        if (o.get("type") or "").lower() in ("randompoigoto", "randomgoto"):
+            set_prop(o, "poi_tier", poi)
 
 
-def make_typed(template, tag, type_name, id_, value, phase, phase_style):
-    if template is not None:
-        n = copy.deepcopy(template)
-        for c in list(n):
-            if c.tag == "property" and (c.get("name") or "").lower() in ("id", "value", "phase"):
-                n.remove(c)
-        style = phase_of(template)[1] or phase_style
-    else:
-        n = el(tag, {"type": type_name})
-        style = phase_style
-    n.set("id", id_)
-    n.set("value", str(value))
-    for k in ("phase",):
-        if k in n.attrib:
-            del n.attrib[k]
-    set_phase(n, phase, style)
-    return n
-
-
-def clear_phase(q):
-    objs = q.findall("objective")
-    target = None
-    for o in objs:
+def quest_phase(q):
+    """Phase of the clear/fetch work (where enemies should appear)."""
+    best = None
+    for o in q.findall("objective"):
         t = (o.get("type") or "").lower()
-        if "clear" in t or "sleeper" in t:
-            target = o
-    if target is None and objs:
-        target = objs[-1]
-    return phase_of(target) if target is not None else (None, "attr")
+        ph = o.get("phase") or (get_prop(o, "phase").get("value") if get_prop(o, "phase") is not None else None)
+        if any(k in t for k in ("clear", "sleeper", "fetch", "restorepower", "power")):
+            best = best or ph
+    return best or "3"
 
 
 def scale_rewards(q, mult):
@@ -381,37 +383,60 @@ def scale_rewards(q, mult):
             r.set("value", scale_numbers(r.get("value"), mult, as_int=True))
 
 
+def spawn_action(ids, count, phase):
+    return el("action", {"type": "SpawnEnemy", "id": ids, "value": count, "phase": phase})
+
+
+def kill_objective(ids, count, phase):
+    return el("objective", {"type": "EntityKill", "id": ids, "value": count, "phase": phase})
+
+
+def poi_for(t, infested=False):
+    m = D.HIGH_TIER_POI_TIERS
+    poi = m[(t - D.VANILLA_MAX_POI_TIER - 1) % len(m)]
+    return max(1, poi - 1) if infested else poi
+
+
 def build_quests(van, loc, bosses):
     root = van.tree("quests.xml")
     if root is None:
         warn("quests skipped (needs --game)")
         return None
     parents = {c: p for p in root.iter() for c in p}
-    quests = [q for q in root.iter("quest") if q.get("id")]
-    by_tier = {}
-    for q in quests:
-        t, _ = quest_tier(q)
-        if t:
-            by_tier.setdefault(t, []).append(q)
-    if not by_tier:
-        warn("no tiered quests found in vanilla quests.xml (looked for %s)" % "/".join(TIER_PROPS))
-        return None
-    vmax = max(by_tier)
-    print("vanilla quest tiers: 1..%d" % vmax)
+    index = {q.get("id"): q for q in root.findall("quest") if q.get("id")}
+    memo = {}
 
-    # quest_list membership so new quests land in the same trader lists
-    lists = [ql for ql in root.iter("quest_list")]
+    trader_lists = [ql for ql in root.iter("quest_list") if "trader" in (ql.get("id") or "")]
     membership = {}
-    for ql in lists:
+    for ql in trader_lists:
         for qref in ql.findall("quest"):
             membership.setdefault(qref.get("id"), []).append(ql)
+    if not membership:
+        warn("no trader quest_list found in quests.xml")
+        return None
 
-    spawn_tpl = find_template(root, "action", "SpawnEnemy")
-    kill_tpl = find_template(root, "objective", "ZombieKill")
-    if spawn_tpl is None:
-        warn("no vanilla SpawnEnemy quest action to copy; writing attribute form")
-    if kill_tpl is None:
-        warn("no vanilla ZombieKill objective to copy; writing attribute form")
+    # families: tierN_<family> quests. A family counts if traders offer any tier
+    # of it; its quests are taken from the file even where a tier is commented
+    # out of the trader lists (vanilla 3.x only lists tier 6 as infested).
+    listed_fams = {re.match(r"tier\d+_(.+)$", q).group(1) for q in membership if re.match(r"tier\d+_(.+)$", q or "")}
+    fam_lists = {}
+    for qid, lists in membership.items():
+        m = re.match(r"tier\d+_(.+)$", qid or "")
+        if m:
+            for ql in lists:
+                if ql not in fam_lists.setdefault(m.group(1), []):
+                    fam_lists[m.group(1)].append(ql)
+    families = {}
+    for qid in index:
+        m = re.match(r"tier(\d+)_(.+)$", qid)
+        if not m or m.group(2) not in listed_fams:
+            continue
+        q = resolve_quest(qid, index, memo)
+        t = quest_tier(q)[0] or int(m.group(1))
+        families.setdefault(m.group(2), {})[t] = qid
+    vmax = max(max(f) for f in families.values())
+    top = {fam: tiers[vmax] for fam, tiers in families.items() if vmax in tiers}
+    print("vanilla quest tiers 1..%d; continued to tier %d: %s" % (vmax, D.MAX_TIER, ", ".join(sorted(top))))
 
     cfg = el("configs")
     for attr in list(root.attrib):
@@ -420,97 +445,106 @@ def build_quests(van, loc, bosses):
             s.text = str(D.MAX_TIER)
             cfg.append(s)
 
-    # tier reward tables etc: clone any non-quest element keyed tier="vmax"
-    for node in list(root.iter()):
-        if node.tag == "quest" or node.get("tier") != str(vmax):
-            continue
-        parent = parents.get(node)
-        if parent is None:
-            continue
-        app = el("append", {"xpath": xpath_of(parent, parents)})
-        for t in range(vmax + 1, D.MAX_TIER + 1):
-            c = copy.deepcopy(node)
-            c.set("tier", str(t))
-            app.append(c)
-        cfg.append(app)
-
-    new_quests = el("append", {"xpath": "/" + root.tag})
+    new = el("append", {"xpath": "/" + root.tag})
     list_adds = {}
 
     def register(base_id, new_id):
-        for ql in membership.get(base_id, []):
+        fam = re.match(r"tier\d+_(.+)$", base_id)
+        for ql in fam_lists.get(fam.group(1), []) if fam else membership.get(base_id, []):
             list_adds.setdefault(xpath_of(ql, parents), []).append(new_id)
 
-    def add_spawns(q, ids, count):
-        phase, style = clear_phase(q)
-        q.append(make_typed(spawn_tpl, "action", "SpawnEnemy", ids, count, phase, style))
-        return phase, style
+    def harden(q, t):
+        """Scale sleeper difficulty for high tiers via the quest's spawn settings."""
+        over = t - vmax
+        sm = get_prop(q, "spawn_multiplier")
+        base_sm = float(sm.get("value")) if sm is not None else 1.0
+        set_prop(q, "spawn_multiplier", fmt(round(min(base_sm + D.SPAWN_MULT_PER_TIER * over, D.SPAWN_MULT_MAX), 2)))
+        gb = get_prop(q, "gamestage_bonus")
+        base_gb = int(float(gb.get("value"))) if gb is not None else 0
+        set_prop(q, "gamestage_bonus", base_gb + D.GAMESTAGE_BONUS_PER_TIER * over)
 
-    # 1) high-tier copies of every vanilla top-tier trader quest
-    top = [q for q in by_tier[vmax] if q.get("id") in membership]
+    # 1) every top-tier family continued to MAX_TIER
     for t in range(vmax + 1, D.MAX_TIER + 1):
         mult = 1 + D.REWARD_SCALE_PER_TIER * (t - vmax)
         g = grade_for_tier(t)
-        for i, base in enumerate(top):
-            q = copy.deepcopy(base)
-            nid = "asc_t%d_%s" % (t, base.get("id"))
+        for i, (fam, base_id) in enumerate(sorted(top.items())):
+            q = copy.deepcopy(resolve_quest(base_id, index, memo))
+            nid = "asc_t%d_%s" % (t, fam)
             q.set("id", nid)
-            quest_tier(q)[1].set("value", str(t))
+            set_quest_tier(q, t)
+            set_poi_tier(q, poi_for(t, "infested" in fam))
             scale_rewards(q, mult)
+            harden(q, t)
+            key = "asc_q_t%d_%s" % (t, fam)
+            set_prop(q, "name_key", key)
+            loc.add(key, "Tier %d %s" % (t, FAMILY_NAMES.get(fam, fam.replace("_", " ").title())), "quests", "Quest")
             if bosses:
                 extra = 1 + (t - vmax) // D.EXTRA_SPAWNS_EVERY_N_TIERS
-                key = bosses[(t + i) % len(bosses)][0]
-                add_spawns(q, minion_name(g["grade"], key), extra)
-            new_quests.append(q)
-            register(base.get("id"), nid)
+                q.append(spawn_action(minion_name(g["grade"], bosses[(t + i) % len(bosses)][0]),
+                                      extra, quest_phase(q)))
+            new.append(q)
+            register(base_id, nid)
 
-    # 2) boss hunts for every tier
-    if bosses:
-        loc.add("ascQuestBoss", "Boss Hunt", "quests", "Quest")
+    # 2) boss hunts
+    clear = families.get("clear", {})
+    if bosses and clear:
         loc.add("ascQuestBossOffer", "Something big has claimed a building near here. "
-                "Clear it out and put down the boss.", "quests", "Quest")
+                "Clear it out and put the boss down.", "quests", "Quest")
         loc.add("ascQuestBossDesc", "Clear the location and kill the boss.", "quests", "Quest")
         for t in range(D.BOSS_QUEST_MIN_TIER, D.MAX_TIER + 1):
-            src_tier = min(t, vmax)
-            pool = [q for q in by_tier.get(src_tier, []) if q.get("id") in membership]
-            base = next((q for q in pool if "clear" in q.get("id").lower()), pool[0] if pool else None)
-            if base is None:
-                warn("no vanilla trader quest at tier %d for boss hunt" % src_tier)
-                continue
+            src_t = max(x for x in clear if x <= min(t, vmax))
             g = grade_for_tier(t)
-            key = bosses[t % len(bosses)][0]
-            q = copy.deepcopy(base)
+            key, _, display, _ = bosses[t % len(bosses)]
+            q = copy.deepcopy(resolve_quest(clear[src_t], index, memo))
             nid = "asc_boss_t%d" % t
             q.set("id", nid)
-            quest_tier(q)[1].set("value", str(t))
-            for pname, k in (("name_key", "ascQuestBoss"), ("group_name_key", "ascQuestBoss"),
-                             ("subtitle_key", "ascQuestBoss"), ("offer_key", "ascQuestBossOffer"),
-                             ("description_key", "ascQuestBossDesc"), ("statement_key", "ascQuestBossDesc")):
-                if get_prop(q, pname) is not None:
-                    set_prop(q, pname, k)
-            mult = (1 + D.REWARD_SCALE_PER_TIER * max(0, t - vmax)) * 2.0
-            scale_rewards(q, mult)
-            phase, style = add_spawns(q, boss_name(g["grade"], key), 1)
-            q.append(make_typed(spawn_tpl, "action", "SpawnEnemy", minion_name(g["grade"], key),
-                                g["minions"], phase, style))
-            # kill-the-boss objective, inserted after the last objective
+            set_quest_tier(q, t)
+            set_poi_tier(q, -1 if t <= vmax else poi_for(t))
+            name_key = "asc_q_boss_t%d" % t
+            loc.add(name_key, "Tier %d Boss Hunt: %s" % (t, display), "quests", "Quest")
+            set_prop(q, "name_key", name_key)
+            set_prop(q, "offer_key", "ascQuestBossOffer")
+            set_prop(q, "description_key", "ascQuestBossDesc")
+            scale_rewards(q, (1 + D.REWARD_SCALE_PER_TIER * max(0, t - vmax)) * 2.0)
+            if t > vmax:
+                harden(q, t)
+            phase = quest_phase(q)
+            boss = boss_name(g["grade"], key)
+            q.append(spawn_action(boss, 1, phase))
+            q.append(spawn_action(minion_name(g["grade"], key), g["minions"], phase))
             objs = q.findall("objective")
-            idx = list(q).index(objs[-1]) + 1 if objs else len(q)
-            q.insert(idx, make_typed(kill_tpl, "objective", "ZombieKill", boss_name(g["grade"], key),
-                                     1, phase, style))
+            # kill objective right after the clear objective(s) of that phase
+            after = [o for o in objs if (o.get("phase") or (get_prop(o, "phase").get("value") if get_prop(o, "phase") is not None else "")) == phase]
+            anchor = after[-1] if after else (objs[-1] if objs else None)
+            q.insert(list(q).index(anchor) + 1 if anchor is not None else len(q), kill_objective(boss, 1, phase))
             kits = 0
             for from_t, n in D.PRESTIGE_KITS_PER_BOSS:
                 if t >= from_t:
                     kits = n
             if kits:
                 q.append(el("reward", {"type": "Item", "id": "ascPrestigeKit", "value": kits}))
-            new_quests.append(q)
-            register(base.get("id"), nid)
+            new.append(q)
+            register(clear[src_t], nid)
 
-    cfg.append(new_quests)
+    # 3) "tier N complete" reward quests for the new tiers
+    done = next((index[k] for k in ("quest_tier%dcomplete" % vmax,) if k in index), None)
+    if done is not None:
+        for t in range(vmax + 1, D.MAX_TIER + 1):
+            q = copy.deepcopy(resolve_quest(done.get("id"), index, memo))
+            q.set("id", "quest_tier%dcomplete" % t)
+            for p in ("name_key", "subtitle_key"):
+                if get_prop(q, p) is not None:
+                    set_prop(q, p, "quest_tier%d_complete" % t)
+            scale_rewards(q, 1 + D.REWARD_SCALE_PER_TIER * (t - vmax))
+            new.append(q)
+            loc.add("quest_tier%d_complete" % t, "Tier %d Complete!" % t, "quests", "Quest")
+    else:
+        warn("no quest_tier%dcomplete to copy for new tiers" % vmax)
+
+    cfg.append(new)
     for path, ids in list_adds.items():
         cfg.append(el("append", {"xpath": path}, [el("quest", {"id": i}) for i in ids]))
-    print("quests: %d new" % len(new_quests))
+    print("quests: %d new (%d trader lists)" % (len(new), len(list_adds)))
     return cfg
 
 

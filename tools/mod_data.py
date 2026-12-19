@@ -44,6 +44,11 @@ BOSSES = [
 REWARD_SCALE_PER_TIER = 0.15      # +15% XP / coin rewards per tier above vanilla max
 EXTRA_SPAWNS_EVERY_N_TIERS = 8    # tier 7+ quests spawn 1 extra minion per N tiers
 BOSS_QUEST_MIN_TIER = 2           # first tier that offers a boss hunt
+VANILLA_MAX_POI_TIER = 6          # highest POI tier the game has
+HIGH_TIER_POI_TIERS = [4, 5, 6, 5, 6, 6]  # POI tiers that tier 7+ quests cycle through
+SPAWN_MULT_PER_TIER = 0.03        # sleeper count +3% per tier above vanilla max ...
+SPAWN_MULT_MAX = 3.0              # ... up to 3x
+GAMESTAGE_BONUS_PER_TIER = 6      # sleepers spawn as if your gamestage were higher
 PRESTIGE_KITS_PER_BOSS = [(1, 0), (16, 1), (46, 2)]  # (from tier, kits)
 
 # ---------------------------------------------------------------------------
