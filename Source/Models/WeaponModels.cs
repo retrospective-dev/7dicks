@@ -95,7 +95,11 @@ namespace CattsCraptasticModPack.Models
                 .Where(r => (r is MeshRenderer || r is SkinnedMeshRenderer) && r.gameObject.name != Marker)
                 .Where(r => def.Hide == "all" || !(r is SkinnedMeshRenderer) || !LooksLikeBody(r.name))
                 .ToList();
-            if (hide.Count == 0) return;
+            if (hide.Count == 0)
+            {
+                ModelHooks.LogOnce("nohide_" + def.Item, "[Catts] " + def.Item + ": no vanilla mesh found under " + root.name);
+                return;
+            }
 
             // Bounds of the vanilla parts in the root's local space.
             bool any = false;
@@ -139,6 +143,8 @@ namespace CattsCraptasticModPack.Models
             go.transform.localRotation = fit * Quaternion.Euler(def.Rotate);
             go.transform.localScale = Vector3.one * scale * def.Scale;
             go.transform.localPosition = vb.center + def.Offset - go.transform.localRotation * (mb.center * scale * def.Scale);
+            ModelHooks.LogOnce("ok_" + def.Item + "_" + root.name, "[Catts] custom model on " + def.Item + " (" + root.name +
+                ", hid " + hide.Count + " part(s): " + string.Join(", ", hide.Select(r => r.name).Take(6)) + ")");
         }
 
         static bool LooksLikeBody(string n)
