@@ -1,11 +1,11 @@
-"""Tunable data for the Ascension Overhaul generator.
+"""Tunable data for the Catts Craptastic Mod Pack generator.
 
 Edit this file, re-run generate.py, and copy the Mods folder to your game.
 Vanilla names below are what 7DTD 1.x-3.x ship with; when generate.py is given
 --game it checks every name against your install and skips anything missing.
 """
 
-MOD_NAME = "AscensionOverhaul"
+MOD_NAME = "CattsCraptasticModPack"
 MAX_TIER = 70
 
 # ---------------------------------------------------------------------------

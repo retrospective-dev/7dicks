@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Ascension Overhaul modlet XML.
+"""Generate the Catts Craptastic Mod Pack modlet XML.
 
     python tools/generate.py --game "C:/Program Files (x86)/Steam/steamapps/common/7 Days To Die"
 

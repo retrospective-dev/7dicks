@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Ascension Overhaul runtime settings. Delete a line to use its default. -->
+<!-- Catts Craptastic Mod Pack runtime settings. Delete a line to use its default. -->
 <settings>
   <!-- Weapon XP (earned by kills with the weapon in hand) -->
   <setting name="XpMultiplier"        value="1" />

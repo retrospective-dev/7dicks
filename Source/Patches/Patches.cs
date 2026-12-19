@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 
-namespace AscensionOverhaul.Patches
+namespace CattsCraptasticModPack.Patches
 {
     /// <summary>
     /// Prestige stats. While a starred weapon's stats are being evaluated its quality
@@ -149,7 +149,7 @@ namespace AscensionOverhaul.Patches
                         .Select(x => x.i).ToArray();
                     if (idx.Length == 0) continue;
                     tierArgs[m] = idx;
-                    Log.Out("[Ascension] POI tier remap on " + t.Name + "." + m.Name);
+                    Log.Out("[Catts] POI tier remap on " + t.Name + "." + m.Name);
                     yield return m;
                 }
             }

@@ -1,17 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Build:  dotnet build -c Release -p:GamePath="C:\Program Files (x86)\Steam\steamapps\common\7 Days To Die"
-    Output: Mods/AscensionOverhaul/AscensionOverhaul.dll
+    Output: Mods/CattsCraptasticModPack/CattsCraptasticModPack.dll
   -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <AssemblyName>AscensionOverhaul</AssemblyName>
-    <RootNamespace>AscensionOverhaul</RootNamespace>
+    <AssemblyName>CattsCraptasticModPack</AssemblyName>
+    <RootNamespace>CattsCraptasticModPack</RootNamespace>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <OutputPath>..\Mods\AscensionOverhaul\</OutputPath>
+    <OutputPath>..\Mods\CattsCraptasticModPack\</OutputPath>
     <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\7 Days To Die</GamePath>
     <Managed>$(GamePath)\7DaysToDie_Data\Managed</Managed>
     <!-- Dedicated server installs use a different data folder name -->

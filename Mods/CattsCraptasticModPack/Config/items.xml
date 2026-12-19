@@ -163,7 +163,7 @@
       <property name="DescriptionKey" value="ascPrestigeKitDesc" />
       <property name="Stacknumber" value="10" />
       <property class="Action0">
-        <property name="Class" value="PrestigeKit, AscensionOverhaul" />
+        <property name="Class" value="PrestigeKit, CattsCraptasticModPack" />
         <property name="Delay" value="1" />
       </property>
     </item>

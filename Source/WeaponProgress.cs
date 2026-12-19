@@ -1,6 +1,6 @@
 using System;
 
-namespace AscensionOverhaul
+namespace CattsCraptasticModPack
 {
     /// <summary>
     /// Weapon XP and prestige, stored on the item itself (ItemValue metadata) so it
@@ -128,7 +128,7 @@ namespace AscensionOverhaul
         public static void Tip(EntityPlayerLocal player, string text)
         {
             try { GameManager.ShowTooltip(player, text); }
-            catch { Log.Out("[Ascension] " + text); }
+            catch { Log.Out("[Catts] " + text); }
         }
     }
 }

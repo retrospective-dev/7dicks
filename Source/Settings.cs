@@ -5,9 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 
-namespace AscensionOverhaul
+namespace CattsCraptasticModPack
 {
-    /// <summary>Values from Mods/AscensionOverhaul/Settings.xml (all optional).</summary>
+    /// <summary>Values from Mods/CattsCraptasticModPack/Settings.xml (all optional).</summary>
     public static class Settings
     {
         // Weapon XP
@@ -38,7 +38,7 @@ namespace AscensionOverhaul
         {
             if (!File.Exists(path))
             {
-                Log.Out("[Ascension] no Settings.xml, using defaults");
+                Log.Out("[Catts] no Settings.xml, using defaults");
                 return;
             }
             try
@@ -60,7 +60,7 @@ namespace AscensionOverhaul
             }
             catch (Exception e)
             {
-                Log.Error("[Ascension] bad Settings.xml: " + e.Message);
+                Log.Error("[Catts] bad Settings.xml: " + e.Message);
             }
         }
 

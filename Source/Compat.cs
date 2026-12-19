@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 
-namespace AscensionOverhaul
+namespace CattsCraptasticModPack
 {
     /// <summary>
     /// Reflection shims for members whose exact shape has shifted between 7DTD
@@ -77,7 +77,7 @@ namespace AscensionOverhaul
         {
             if (warned) return;
             warned = true;
-            Log.Error("[Ascension] ItemValue metadata API not found - weapon XP/stars cannot be stored on this build.");
+            Log.Error("[Catts] ItemValue metadata API not found - weapon XP/stars cannot be stored on this build.");
         }
 
         // ---- inventory refresh -------------------------------------------
@@ -95,7 +95,7 @@ namespace AscensionOverhaul
                 x.GetParameters().Select((p, i) => args[i] == null || p.ParameterType.IsInstanceOfType(args[i])).All(b => b));
             if (m == null) return null;
             try { return m.Invoke(target, args); }
-            catch (Exception e) { Log.Warning("[Ascension] " + name + ": " + e.InnerException?.Message); return null; }
+            catch (Exception e) { Log.Warning("[Catts] " + name + ": " + e.InnerException?.Message); return null; }
         }
 
         public static string EntityClassName(EntityAlive e)

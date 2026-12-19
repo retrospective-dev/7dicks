@@ -3,10 +3,10 @@ using System.IO;
 using System.Reflection;
 using HarmonyLib;
 
-namespace AscensionOverhaul
+namespace CattsCraptasticModPack
 {
     /// <summary>Entry point. The game finds IModApi implementations in Mods/*/ *.dll.</summary>
-    public class AscensionMod : IModApi
+    public class CattsMod : IModApi
     {
         public static string ModDir { get; private set; }
 
@@ -17,7 +17,7 @@ namespace AscensionOverhaul
 
             // Patch each class on its own so one API change in a future build
             // disables only that feature instead of the whole mod.
-            var harmony = new Harmony("ascension.overhaul");
+            var harmony = new Harmony("catts.craptastic");
             foreach (var type in Assembly.GetExecutingAssembly().GetTypes())
             {
                 if (type.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0)
@@ -25,14 +25,14 @@ namespace AscensionOverhaul
                 try
                 {
                     harmony.CreateClassProcessor(type).Patch();
-                    Log.Out("[Ascension] patched " + type.Name);
+                    Log.Out("[Catts] patched " + type.Name);
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("[Ascension] " + type.Name + " not applied: " + e.Message);
+                    Log.Warning("[Catts] " + type.Name + " not applied: " + e.Message);
                 }
             }
-            Log.Out("[Ascension] loaded. Weapon XP + prestige, quest tiers up to " + Settings.MaxQuestTier);
+            Log.Out("[Catts] loaded. Weapon XP + prestige, quest tiers up to " + Settings.MaxQuestTier);
         }
     }
 }

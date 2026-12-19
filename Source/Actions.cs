@@ -1,13 +1,13 @@
 using System.Globalization;
 using System.Xml.Linq;
-using Compat = AscensionOverhaul.Compat;
-using WeaponProgress = AscensionOverhaul.WeaponProgress;
+using Compat = CattsCraptasticModPack.Compat;
+using WeaponProgress = CattsCraptasticModPack.WeaponProgress;
 using UnityEngine;
 
 // Global namespace on purpose: the game resolves XML class names like
-// "AddWeaponXP, AscensionOverhaul" without a namespace.
+// "AddWeaponXP, CattsCraptasticModPack" without a namespace.
 /// <summary>
-/// &lt;triggered_effect trigger="onSelfKilledOther" action="AddWeaponXP, AscensionOverhaul" [xp="25"]/&gt;
+/// &lt;triggered_effect trigger="onSelfKilledOther" action="AddWeaponXP, CattsCraptasticModPack" [xp="25"]/&gt;
 /// Without xp="" the amount is XpPerKill + victim max HP * XpPerVictimHealth (x BossXpMultiplier for bosses).
 /// </summary>
 public class MinEventActionAddWeaponXP : MinEventActionBase
@@ -22,13 +22,13 @@ public class MinEventActionAddWeaponXP : MinEventActionBase
         float amount = fixedXp;
         if (amount < 0f)
         {
-            amount = AscensionOverhaul.Settings.XpPerKill;
+            amount = CattsCraptasticModPack.Settings.XpPerKill;
             var victim = _params.Other;
             if (victim != null)
             {
-                amount += victim.GetMaxHealth() * AscensionOverhaul.Settings.XpPerVictimHealth;
+                amount += victim.GetMaxHealth() * CattsCraptasticModPack.Settings.XpPerVictimHealth;
                 if (Compat.EntityClassName(victim).StartsWith("ascBoss"))
-                    amount *= AscensionOverhaul.Settings.BossXpMultiplier;
+                    amount *= CattsCraptasticModPack.Settings.BossXpMultiplier;
             }
         }
         WeaponProgress.AddXp(player, Mathf.RoundToInt(amount));
@@ -78,9 +78,9 @@ public class ItemActionPrestigeKit : ItemAction
         Compat.RefreshInventory(inv, slot, stack);
         inv.DecHoldingItem(1);
         WeaponProgress.Tip(player,
-            $"{WeaponProgress.Name(stack.itemValue)} prestiged to {AscensionOverhaul.Settings.StarGlyph}{WeaponProgress.Stars(stack.itemValue)}!");
+            $"{WeaponProgress.Name(stack.itemValue)} prestiged to {CattsCraptasticModPack.Settings.StarGlyph}{WeaponProgress.Stars(stack.itemValue)}!");
     }
 }
 
-/// <summary>Alias for &lt;property name="Class" value="PrestigeKit, AscensionOverhaul"/&gt;.</summary>
+/// <summary>Alias for &lt;property name="Class" value="PrestigeKit, CattsCraptasticModPack"/&gt;.</summary>
 public class PrestigeKit : ItemActionPrestigeKit { }
