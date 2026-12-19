@@ -173,7 +173,19 @@ def build_entities(van, loc):
     cfg = el("configs")
     app = el("append", {"xpath": "/entity_classes"})
     valid_bosses = []
+    def resolve(name):
+        """Exact name, else the plainest vanilla variant that starts with it (zombieWight -> zombieWightFeral)."""
+        names = van.names("entityclasses.xml", "entity_class")
+        if names is None or name in names:
+            return name
+        alts = sorted((n for n in names if n.startswith(name)), key=len)
+        if alts:
+            print("note: %s not in this build, using %s" % (name, alts[0]))
+            return alts[0]
+        return name
+
     for key, base, display, mbase in D.BOSSES:
+        base, mbase = resolve(base), resolve(mbase)
         if not van.has("entityclasses.xml", "entity_class", base):
             warn("boss %s skipped: vanilla entity %s missing" % (key, base))
             continue

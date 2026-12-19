@@ -1,6 +1,6 @@
 <entity_classes>
   <entity_class name="playerMale"/>
-  <entity_class name="zombieWight"/><entity_class name="zombieFatCop"/><entity_class name="zombieDemolition"/>
+  <entity_class name="zombieWightFeral"/><entity_class name="zombieWightRadiated"/><entity_class name="zombieFatCop"/><entity_class name="zombieDemolition"/>
   <entity_class name="zombieSoldier"/><entity_class name="zombieMutated"/><entity_class name="zombieSpider"/>
   <entity_class name="zombieBiker"/>
   <entity_class name="vehicleMinibike"><property name="Class" value="EntityVMinibike"/></entity_class>
