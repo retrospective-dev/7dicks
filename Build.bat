@@ -12,7 +12,7 @@ exit /b
 #  1. finds 7 Days to Die through Steam (or asks)
 #  2. downloads and installs Python 3 and the .NET 8 SDK if they're missing
 #  3. generates the mod XML from your game files and builds the DLL
-#  4. installs the mod into the game's Mods folder (keeps your Settings.xml / models.xml)
+#  4. installs the mod into the game's Mods folder (replaces it; edit Settings.xml / models.xml here, not in the game)
 
 $ErrorActionPreference = 'Stop'
 $ModName = 'CattsCraptasticModPack'
@@ -190,17 +190,9 @@ Step "Installing into the game"
 $Mods = Join-Path $Game 'Mods'
 $Dest = Join-Path $Mods $ModName
 New-Item -ItemType Directory -Force -Path $Mods | Out-Null
-$keep = @{}
-foreach ($f in @('Settings.xml', 'Models\models.xml')) {
-    $p = Join-Path $Dest $f
-    if (Test-Path $p) { $keep[$f] = Get-Content $p -Raw }
-}
+# Edit Settings.xml / models.xml in THIS folder (Mods\CattsCraptasticModPack); the game copy is replaced.
 if (Test-Path $Dest) { Remove-Item $Dest -Recurse -Force }
 Copy-Item $Built $Dest -Recurse
-foreach ($f in $keep.Keys) {
-    Set-Content -Path (Join-Path $Dest $f) -Value $keep[$f] -NoNewline -Encoding UTF8
-    Ok "kept your $f"
-}
 Get-ChildItem $Dest -Recurse -Include *.pdb | Remove-Item -Force
 Ok $Dest
 
