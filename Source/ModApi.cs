@@ -14,6 +14,7 @@ namespace CattsCraptasticModPack
         {
             ModDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             Settings.Load(Path.Combine(ModDir, "Settings.xml"));
+            Models.ModelHooks.Init(ModDir);
 
             // Patch each class on its own so one API change in a future build
             // disables only that feature instead of the whole mod.

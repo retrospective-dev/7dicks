@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<models>
+  <model item="ascGunARMarksman" file="ascGunARMarksman/model.obj" rotate="0,0,0" flip="false" scale="1" offset="0,0,0" hide="static" />
+  <model item="ascGunLMGHellfire" file="ascGunLMGHellfire/model.obj" rotate="0,0,0" flip="false" scale="1" offset="0,0,0" hide="static" />
+  <model item="ascGunMGRipper" file="ascGunMGRipper/model.obj" rotate="0,0,0" flip="false" scale="1" offset="0,0,0" hide="static" />
+  <model item="ascGunPistolMachine" file="ascGunPistolMachine/model.obj" rotate="0,0,0" flip="false" scale="1" offset="0,0,0" hide="static" />
+  <model item="ascGunRevolverHandCannon" file="ascGunRevolverHandCannon/model.obj" rotate="0,0,0" flip="false" scale="1" offset="0,0,0" hide="static" />
+  <model item="ascGunShotgunSlugger" file="ascGunShotgunSlugger/model.obj" rotate="0,0,0" flip="false" scale="1" offset="0,0,0" hide="static" />
+  <model item="ascMeleeKatana" file="ascMeleeKatana/model.obj" rotate="0,0,0" flip="false" scale="1" offset="0,0,0" hide="static" />
+</models>

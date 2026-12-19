@@ -1,0 +1,3 @@
+newmtl m0
+map_Kd m0_diffuse.png
+map_Bump m0_normal.png

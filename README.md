@@ -43,6 +43,14 @@ You can change all the numbers in `Mods/CattsCraptasticModPack/Settings.xml` wit
 
 Edit `tools/mod_data.py` (bosses, grades, weapons, vehicle variants, reward scaling), then run `generate.py` again.
 
+## Custom weapon models
+
+1. Put source models in `Models/Weapons/<item>/` (`.obj` or `.dae` + textures; folder names in `Models/Weapons/README.md`).
+2. Run `python tools/prepare_models.py` (needs `pip install pillow numpy pycollada`). It writes game-ready copies to `Mods/CattsCraptasticModPack/Models/`.
+3. Rebuild/copy the mod as usual. Players need the `Models` folder too (it's inside the mod folder).
+
+In game the model is auto-scaled and lined up onto the vanilla weapon it replaces. If one points backwards, sits wrong or is the wrong size, edit `Mods/CattsCraptasticModPack/Models/models.xml` (`flip`, `rotate`, `scale`, `offset`) and restart; no rebuild needed. Models are static: gun parts don't animate on reload. Dedicated servers skip loading them.
+
 ## Layout
 
 ```

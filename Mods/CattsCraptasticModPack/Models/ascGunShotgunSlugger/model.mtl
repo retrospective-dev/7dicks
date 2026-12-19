@@ -1,0 +1,4 @@
+newmtl m0
+Kd 0.8000 0.8000 0.8000
+map_Kd m0_diffuse.png
+map_Bump m0_normal.png

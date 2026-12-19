@@ -1,0 +1,18 @@
+newmtl m0
+Kd 0.6400 0.6400 0.6400
+map_Kd m0_diffuse.png
+newmtl m1
+Kd 0.6400 0.6400 0.6400
+map_Kd m1_diffuse.png
+newmtl m2
+Kd 0.6400 0.6400 0.6400
+map_Kd m2_diffuse.png
+newmtl m3
+Kd 0.6400 0.6400 0.6400
+map_Kd m3_diffuse.png
+newmtl m4
+Kd 0.6400 0.6400 0.6400
+map_Kd m4_diffuse.png
+newmtl m5
+Kd 0.6400 0.6400 0.6400
+map_Kd m5_diffuse.png
