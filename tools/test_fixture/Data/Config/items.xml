@@ -1,0 +1,5 @@
+<items>
+  <item name="gunMGT1AK47"/><item name="resourceRepairKit"/><item name="resourceForgedSteel"/>
+  <item name="vehicleMinibikePlaceable"><property class="Action1"><property name="Vehicle" value="vehicleMinibike"/></property>
+    <effect_group><passive_effect name="DegradationMax" operation="base_set" value="1000"/></effect_group></item>
+</items>

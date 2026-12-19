@@ -1,0 +1,30 @@
+<quests max_quest_tier="6" quests_per_tier="10">
+  <quest_tier_rewards>
+    <quest_tier_reward tier="6"><reward type="Item" id="casinoCoin" value="500"/></quest_tier_reward>
+  </quest_tier_rewards>
+  <quest_list id="trader_quests">
+    <quest id="tier6_clear"/><quest id="tier6_fetch"/><quest id="tier1_clear"/>
+  </quest_list>
+  <quest id="tier1_clear">
+    <property name="difficulty_tier" value="1"/>
+    <property name="name_key" value="quest_tier1_clear"/>
+    <objective type="RandomPOIGoto"><property name="phase" value="1"/></objective>
+    <objective type="RallyPoint"><property name="phase" value="2"/></objective>
+    <objective type="ClearSleepers"><property name="phase" value="3"/></objective>
+    <reward type="Exp" value="1000"/>
+  </quest>
+  <quest id="tier6_clear">
+    <property name="difficulty_tier" value="6"/>
+    <property name="name_key" value="quest_tier6_clear"/>
+    <objective type="RandomPOIGoto"><property name="phase" value="1"/></objective>
+    <objective type="ClearSleepers"><property name="phase" value="3"/></objective>
+    <reward type="Exp" value="8000"/>
+    <reward type="Item" id="casinoCoin" value="900"/>
+  </quest>
+  <quest id="tier6_fetch">
+    <property name="difficulty_tier" value="6"/>
+    <objective type="RandomPOIGoto"><property name="phase" value="1"/></objective>
+    <objective type="FetchFromContainer"><property name="phase" value="3"/></objective>
+    <reward type="Exp" value="7000"/>
+  </quest>
+</quests>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ascension Overhaul runtime settings. Delete a line to use its default. -->
+<settings>
+  <!-- Weapon XP (earned by kills with the weapon in hand) -->
+  <setting name="XpMultiplier"        value="1" />
+  <setting name="XpPerKill"           value="10" />
+  <setting name="XpPerVictimHealth"   value="0.05" />  <!-- + 5% of the victim's max HP -->
+  <setting name="BossXpMultiplier"    value="5" />
+  <setting name="BaseXpPerLevel"      value="150" />   <!-- XP for level 1 -> 2 -->
+  <setting name="LevelXpExponent"     value="1.35" />
+  <setting name="StarXpScale"         value="0.35" />  <!-- each star: levelling 35% slower -->
+  <setting name="WeaponTags"          value="gun,melee,weapon,bow" />
+
+  <!-- Prestige: Lv6 + full XP -> Lv1 with a star, keeping Lv6 stats -->
+  <setting name="MaxQuality"              value="6" />
+  <setting name="MaxStars"                value="10" />
+  <setting name="LevelsPerStar"           value="5" />    <!-- star N at LvL = effective level L + 5N -->
+  <setting name="BonusPerEffectiveLevel"  value="0.06" /> <!-- +6% per effective level above 6 -->
+  <setting name="BonusEffects"            value="EntityDamage,BlockDamage" />
+  <setting name="StarGlyph"               value="★" />    <!-- use * if your font shows a box -->
+  <setting name="StarColor"               value="ffd700" />
+
+  <!-- Quests -->
+  <setting name="MaxQuestTier"      value="70" />
+  <setting name="VanillaMaxTier"    value="6" />
+  <setting name="HighTierPoiTiers"  value="4,5,6,5,6,6" /> <!-- POI tiers that tier 7+ quests cycle through -->
+</settings>
