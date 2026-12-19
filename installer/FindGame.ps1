@@ -1,4 +1,4 @@
-# Shared helpers: locate the 7 Days to Die install and make a no-EAC shortcut.
+# Shared helper: locate the 7 Days to Die install.
 
 function Find-7DTD {
     $candidates = New-Object System.Collections.Generic.List[string]
@@ -38,19 +38,4 @@ function Find-7DTD {
         [System.Windows.Forms.MessageBox]::Show("That isn't the 7 Days to Die folder (no Data\Config inside). Try again.") | Out-Null
     }
     return $null
-}
-
-function New-ModdedShortcut($game) {
-    $exe = Join-Path $game '7DaysToDie.exe'
-    if (-not (Test-Path $exe)) { Write-Host "    7DaysToDie.exe not found, no shortcut made" -ForegroundColor Yellow; return }
-    $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '7 Days to Die (Modded).lnk'
-    $sh = New-Object -ComObject WScript.Shell
-    $s = $sh.CreateShortcut($lnk)
-    $s.TargetPath = $exe
-    $s.Arguments = '-noeac'
-    $s.WorkingDirectory = $game
-    $s.IconLocation = "$exe,0"
-    $s.Description = 'Start 7 Days to Die without EAC (needed for Catts Craptastic Mod Pack)'
-    $s.Save()
-    Write-Host "    $lnk" -ForegroundColor Green
 }

@@ -1,5 +1,5 @@
 # Catts Craptastic Mod Pack - player install (run via Install-Player.bat)
-# Copies the mod into your 7 Days to Die Mods folder and makes a no-EAC desktop shortcut.
+# Copies the mod into your 7 Days to Die Mods folder. Nothing else is changed.
 
 $ErrorActionPreference = 'Stop'
 $ModName = 'CattsCraptasticModPack'
@@ -20,11 +20,8 @@ try {
     Copy-Item $src $dest -Recurse
     Write-Host "Installed to $dest" -ForegroundColor Green
 
-    New-ModdedShortcut $game
-
     Write-Host ""
-    Write-Host "Done! Start the game with the '7 Days to Die (Modded)' shortcut on your desktop," -ForegroundColor Green
-    Write-Host "or from Steam's launcher with EAC unticked, then join the server."
+    Write-Host "Done! Start the game from Steam with EAC unticked in the launcher, then join the server." -ForegroundColor Green
 }
 catch {
     Write-Host ""

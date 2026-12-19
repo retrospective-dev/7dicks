@@ -1,10 +1,9 @@
 Catts Craptastic Mod Pack - player install
 
-1. Unzip this whole zip somewhere (e.g. your Desktop).
+1. Unzip this whole zip somewhere.
 2. Double-click Install-Player.bat.
    (If Windows says "Windows protected your PC", click More info -> Run anyway.)
-3. Start the game with the "7 Days to Die (Modded)" shortcut on your desktop,
-   or from Steam with EAC unticked in the launcher.
+3. Start the game from Steam with EAC unticked in the launcher.
 4. Join the server.
 
 Updating: get the new zip and run Install-Player.bat again.

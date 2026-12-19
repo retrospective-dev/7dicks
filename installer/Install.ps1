@@ -1,11 +1,10 @@
 # Catts Craptastic Mod Pack - one-click build + install (run via Install.bat)
 #
 #  1. finds 7 Days to Die through Steam (or asks)
-#  2. installs Python 3 and the .NET 8 SDK with winget if they're missing
+#  2. downloads and installs Python 3 and the .NET 8 SDK if they're missing
 #  3. generates the mod XML from your game files and builds the DLL
 #  4. installs the mod into the game's Mods folder (keeps your Settings.xml / models.xml)
-#  5. makes a "7 Days to Die (Modded)" desktop shortcut that starts without EAC
-#  6. puts CattsCraptasticModPack-Players.zip on your desktop for players and the server
+#  5. writes CattsCraptasticModPack-Players.zip (next to Install.bat) for players and the server
 
 $ErrorActionPreference = 'Stop'
 $ModName = 'CattsCraptasticModPack'
@@ -46,28 +45,62 @@ function Get-Python {
     return $null
 }
 
-function Install-WithWinget($id, $what) {
-    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-        Fail "$what is missing and winget isn't available. Install $what manually, then run this again."
-    }
-    Warn "Installing $what (one time)..."
-    winget install -e --id $id --source winget --accept-package-agreements --accept-source-agreements --silent
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+$Downloads = Join-Path $env:TEMP 'catts_deps'
+
+function Try-Winget($id) {
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { return }
+    try {
+        winget install -e --id $id --source winget --accept-package-agreements --accept-source-agreements --silent
+    } catch {}
     Refresh-Path
+}
+
+function Download($url, $file) {
+    New-Item -ItemType Directory -Force -Path $Downloads | Out-Null
+    $out = Join-Path $Downloads $file
+    Write-Host "    downloading $url"
+    $ProgressPreference = 'SilentlyContinue'
+    Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
+    return $out
+}
+
+function Install-Python {
+    Warn "Python 3 not found - installing it (one time)..."
+    Try-Winget 'Python.Python.3.12'
+    if (Get-Python) { return }
+    $exe = Download 'https://www.python.org/ftp/python/3.12.8/python-3.12.8-amd64.exe' 'python-installer.exe'
+    # per-user install, no admin needed
+    Start-Process $exe -ArgumentList '/quiet InstallAllUsers=0 PrependPath=1 Include_launcher=1 Include_test=0' -Wait
+    Refresh-Path
+}
+
+function Install-Dotnet {
+    Warn ".NET 8 SDK not found - installing it (one time)..."
+    Try-Winget 'Microsoft.DotNet.SDK.8'
+    if (Has-DotnetSdk) { return }
+    $script = Download 'https://dot.net/v1/dotnet-install.ps1' 'dotnet-install.ps1'
+    $dir = Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet'
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $script -Channel 8.0 -InstallDir $dir
+    $env:Path = "$dir;$env:Path"
+    $env:DOTNET_ROOT = $dir
+}
+
+function Has-DotnetSdk {
+    foreach ($d in @("$env:ProgramFiles\dotnet", (Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet'))) {
+        if ((Test-Path "$d\dotnet.exe") -and ($env:Path -notlike "*$d*")) { $env:Path = "$d;$env:Path" }
+    }
+    try { return [bool]((& dotnet --list-sdks 2>$null) -match '^\d') } catch { return $false }
 }
 
 Step "Checking Python"
 $Py = Get-Python
-if (-not $Py) { Install-WithWinget 'Python.Python.3.12' 'Python 3'; $Py = Get-Python }
+if (-not $Py) { Install-Python; $Py = Get-Python }
 if (-not $Py) { Fail "Python still not found after installing. Restart your PC and run this again." }
 Ok "using $Py"
 
 Step "Checking .NET SDK"
-function Has-DotnetSdk { try { return [bool]((& dotnet --list-sdks 2>$null) -match '^\d') } catch { return $false } }
-if (-not (Has-DotnetSdk)) { Install-WithWinget 'Microsoft.DotNet.SDK.8' '.NET 8 SDK' }
-if (-not (Has-DotnetSdk)) {
-    $dn = "$env:ProgramFiles\dotnet"
-    if (Test-Path "$dn\dotnet.exe") { $env:Path = "$dn;$env:Path" }
-}
+if (-not (Has-DotnetSdk)) { Install-Dotnet }
 if (-not (Has-DotnetSdk)) { Fail ".NET SDK still not found after installing. Restart your PC and run this again." }
 Ok "found"
 
@@ -104,10 +137,6 @@ foreach ($f in $keep.Keys) {
 Get-ChildItem $Dest -Recurse -Include *.pdb | Remove-Item -Force
 Ok $Dest
 
-# ---------------------------------------------------------------- shortcut
-Step "Desktop shortcut (starts without EAC)"
-New-ModdedShortcut $Game
-
 # ---------------------------------------------------------------- players / server zip
 Step "Making the package for players and the server"
 $Stage = Join-Path $env:TEMP "catts_pkg"
@@ -118,7 +147,7 @@ Copy-Item (Join-Path $PSScriptRoot 'Install-Player.bat') $Stage
 Copy-Item (Join-Path $PSScriptRoot 'Install-Player.ps1') $Stage
 Copy-Item (Join-Path $PSScriptRoot 'FindGame.ps1') $Stage
 Copy-Item (Join-Path $PSScriptRoot 'READ-ME-PLAYERS.txt') $Stage
-$Zip = Join-Path ([Environment]::GetFolderPath('Desktop')) "$ModName-Players.zip"
+$Zip = Join-Path $Repo "$ModName-Players.zip"
 if (Test-Path $Zip) { Remove-Item $Zip -Force }
 Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
 Remove-Item $Stage -Recurse -Force
@@ -126,8 +155,9 @@ Ok $Zip
 
 Write-Host ""
 Write-Host "All done!" -ForegroundColor Green
-Write-Host " - Play: use the '7 Days to Die (Modded)' shortcut on your desktop."
-Write-Host " - Players: send them $ModName-Players.zip. They unzip it and double-click Install-Player.bat."
+Write-Host " - Play: start the game from Steam with EAC unticked in the launcher."
+Write-Host " - Players: send them $Zip"
+Write-Host "            They unzip it and double-click Install-Player.bat."
 Write-Host " - Server: upload the $ModName folder from inside that zip into the server's Mods folder,"
 Write-Host "           and set EACEnabled to false in serverconfig.xml."
 Read-Host "Press Enter to close"

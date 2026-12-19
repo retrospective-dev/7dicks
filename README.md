@@ -17,7 +17,7 @@ A modlet plus Harmony DLL that adds:
 1. Download this repo (Code → Download ZIP) and unzip it.
 2. Double-click **`Install.bat`**. If Windows says "Windows protected your PC", click More info → Run anyway.
 
-It finds the game through Steam, installs Python and the .NET SDK if they're missing, builds the mod against your game, installs it, adds a **"7 Days to Die (Modded)"** desktop shortcut that starts without EAC, and puts **`CattsCraptasticModPack-Players.zip`** on your desktop. Give that zip to players (they unzip it and run `Install-Player.bat`, no build tools needed), and upload the mod folder inside it to the server.
+It finds the game through Steam, downloads and installs Python and the .NET SDK if they're missing, builds the mod against your game, installs it, and writes **`CattsCraptasticModPack-Players.zip`** next to `Install.bat`. Give that zip to players (they unzip it and run `Install-Player.bat`, no build tools needed), and upload the mod folder inside it to the server.
 
 ## Manual install
 

@@ -3,3 +3,5 @@ Source/obj/
 *.user
 .vs/
 __pycache__/
+
+*-Players.zip
